@@ -6,6 +6,7 @@ import { Modal } from '../common';
 import { useToast } from '../../context/ToastContext';
 import { transactionService } from '../../services/transactionService';
 import { eurosToCents } from '../../lib/money';
+import { sortByName } from '../../lib/sortByName';
 
 interface TransferModalProps {
   open: boolean;
@@ -94,7 +95,7 @@ export function TransferModal({ open, onClose, profileId, accounts, onSaved }: T
                 onChange={(e) => setFromAccountId(e.target.value)}
                 className={controlClass}
               >
-                {activeAccounts.map((a) => (
+                {sortByName(activeAccounts).map((a) => (
                   <option key={a.id} value={a.id}>
                     {a.name}
                   </option>
@@ -108,7 +109,7 @@ export function TransferModal({ open, onClose, profileId, accounts, onSaved }: T
                 onChange={(e) => setToAccountId(e.target.value)}
                 className={controlClass}
               >
-                {activeAccounts.map((a) => (
+                {sortByName(activeAccounts).map((a) => (
                   <option key={a.id} value={a.id}>
                     {a.name}
                   </option>

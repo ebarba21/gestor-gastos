@@ -18,6 +18,7 @@ import { ruleService } from '../../services/ruleService';
 import { merchantService } from '../../services/merchantService';
 import { eurosToCents } from '../../lib/money';
 import { lastAccountId, pushRecentCategory, recentCategoryIds, rememberAccount } from '../../lib/quickEntryMemory';
+import { sortByName } from '../../lib/sortByName';
 
 const TYPE_LABELS: Record<'expense' | 'income', string> = {
   expense: 'Gasto',
@@ -450,7 +451,7 @@ export function TransactionFormModal({
                 className={inputClass}
               >
                 <option value="">Selecciona una cuenta</option>
-                {activeAccounts.map((a) => (
+                {sortByName(activeAccounts).map((a) => (
                   <option key={a.id} value={a.id}>
                     {a.name}
                     {a.archivedAt !== null ? ' (archivada)' : ''}
@@ -499,7 +500,7 @@ export function TransactionFormModal({
                   className={inputClass}
                 >
                   <option value="">Sin categoría</option>
-                  {rootCategories.map((c) => (
+                  {sortByName(rootCategories).map((c) => (
                     <option key={c.id} value={c.id}>
                       {c.name}
                     </option>
@@ -518,7 +519,7 @@ export function TransactionFormModal({
                   className={`${inputClass} disabled:opacity-50`}
                 >
                   <option value="">Ninguna</option>
-                  {subCategories.map((c) => (
+                  {sortByName(subCategories).map((c) => (
                     <option key={c.id} value={c.id}>
                       {c.name}
                     </option>
@@ -555,7 +556,7 @@ export function TransactionFormModal({
           <div>
             <span className="block text-sm font-medium text-slate-300">Etiquetas</span>
             <div className="mt-2 flex flex-wrap gap-2">
-              {tags.map((t) => (
+              {sortByName(tags).map((t) => (
                 <button
                   key={t.id}
                   type="button"

@@ -8,6 +8,7 @@ import { useMerchants } from '../../hooks/useMerchants';
 import { tagReportService, type TagReport, type TagReportLine } from '../../services/tagReportService';
 import { formatCents } from '../../lib/money';
 import { EmptyState } from '../common';
+import { sortByName } from '../../lib/sortByName';
 
 function Lines({ title, lines, total }: { title: string; lines: TagReportLine[]; total: number }) {
   if (lines.length === 0) return null;
@@ -107,7 +108,7 @@ export function TagReportSection() {
               onChange={(e) => setTagId(e.target.value)}
               className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-slate-100"
             >
-              {tags.map((t) => (
+              {sortByName(tags).map((t) => (
                 <option key={t.id} value={t.id}>
                   {t.name}
                 </option>

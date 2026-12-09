@@ -10,6 +10,11 @@ import { normalizeConcept } from './dedupe';
 //  - 'exclude': solo los que SI cuentan.
 export type ExcludedFilter = 'all' | 'only' | 'exclude';
 
+// Sentido del dinero (diciembre 2026): 'out' = salidas (importe negativo), 'in' = entradas
+// (importe positivo). Junto con los rangos de importe SIN signo evita tener que adivinar si
+// hay que escribir el importe en negativo para buscar gastos.
+export type AmountDirection = 'out' | 'in';
+
 export interface TxFilter {
   // Texto libre: busca en concepto y notas (sin acentos, sin mayusculas).
   search?: string;
@@ -26,6 +31,7 @@ export interface TxFilter {
   // Rango sobre la MAGNITUD del importe (sin signo), para la busqueda "> 100" (noviembre 2026).
   absAmountMinCents?: number;
   absAmountMaxCents?: number;
+  direction?: AmountDirection;
   excluded?: ExcludedFilter;
   onlyUncategorized?: boolean; // solo movimientos sin categoria
   // Ocultar las lineas hijas de un split (por defecto la lista muestra el padre).
@@ -105,6 +111,8 @@ export function filterTransactions(txs: Transaction[], filter: TxFilter): Transa
     if (filter.amountMaxCents !== undefined && t.amountCents > filter.amountMaxCents) return false;
     if (filter.absAmountMinCents !== undefined && Math.abs(t.amountCents) < filter.absAmountMinCents) return false;
     if (filter.absAmountMaxCents !== undefined && Math.abs(t.amountCents) > filter.absAmountMaxCents) return false;
+    if (filter.direction === 'out' && t.amountCents >= 0) return false;
+    if (filter.direction === 'in' && t.amountCents <= 0) return false;
 
     if (filter.excluded === 'only' && !t.excludedFromStats) return false;
     if (filter.excluded === 'exclude' && t.excludedFromStats) return false;

@@ -22,6 +22,8 @@ import { computeIncomeCategoryIds } from '../../services/statsService';
 import { TransactionFilters } from './TransactionFilters';
 import { mergeSmartFilter, parseSmartSearch } from '../../lib/smartSearch';
 import { todayISO } from '../../lib/dates';
+import { summarizeAmounts } from '../../lib/movementFilterUi';
+import { formatCents } from '../../lib/money';
 import { TransactionFormModal } from './TransactionFormModal';
 import { BulkEditModal } from './BulkEditModal';
 import { SplitModal } from './SplitModal';
@@ -60,6 +62,43 @@ const SORT_FIELDS: { field: SortField; label: string }[] = [
   { field: 'status', label: 'Estado' },
 ];
 
+// Filtro y orden recordados durante la sesion del navegador, por perfil (diciembre 2026): si vas a
+// otra seccion y vuelves, la lista sigue filtrada igual. Solo se guardan los criterios (ids y
+// texto de busqueda) en sessionStorage del propio dispositivo, nunca movimientos. Si el
+// almacenamiento no esta disponible (modo privado estricto, vista previa) se ignora.
+const FILTER_STORAGE_PREFIX = 'gestor-gastos:movimientos:filtro:';
+
+interface StoredListState {
+  filter: TxFilter;
+  sort: TxSort;
+}
+
+function readStoredListState(profileId: string): StoredListState | null {
+  try {
+    const raw = sessionStorage.getItem(FILTER_STORAGE_PREFIX + profileId);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<StoredListState>;
+    if (!parsed || typeof parsed !== 'object' || typeof parsed.filter !== 'object' || !parsed.filter) return null;
+    const sort =
+      parsed.sort && typeof parsed.sort.field === 'string' && (parsed.sort.dir === 'asc' || parsed.sort.dir === 'desc')
+        ? parsed.sort
+        : DEFAULT_SORT;
+    return { filter: { ...parsed.filter, hideSplitChildren: true }, sort };
+  } catch {
+    return null;
+  }
+}
+
+function writeStoredListState(profileId: string, state: StoredListState): void {
+  try {
+    sessionStorage.setItem(FILTER_STORAGE_PREFIX + profileId, JSON.stringify(state));
+  } catch {
+    // Sin almacenamiento de sesion: el filtro simplemente no se recuerda.
+  }
+}
+
+const DEFAULT_SORT: TxSort = { field: 'date', dir: 'desc' };
+
 export function TransactionsSection() {
   const isMobile = useMediaQuery(MOBILE_QUERY);
   const listHeight = useDesktopListHeight(!isMobile);
@@ -85,12 +124,30 @@ export function TransactionsSection() {
   const initialImportBatchId = searchParams.get('importBatchId') ?? undefined;
   // ?q=...: busqueda con sintaxis precargada (enlaces desde el cierre de mes o los informes).
   const initialQuery = searchParams.get('q') ?? undefined;
-  const [filter, setFilter] = useState<TxFilter>({
-    hideSplitChildren: true,
-    importBatchId: initialImportBatchId,
-    search: initialQuery,
-  });
-  const [sort, setSort] = useState<TxSort>({ field: 'date', dir: 'desc' });
+  // Un enlace con filtro (?importBatchId, ?q) manda sobre lo recordado.
+  const [stored] = useState(() =>
+    initialImportBatchId || initialQuery ? null : readStoredListState(profileId),
+  );
+  const [filter, setFilter] = useState<TxFilter>(
+    () =>
+      stored?.filter ?? {
+        hideSplitChildren: true,
+        importBatchId: initialImportBatchId,
+        search: initialQuery,
+      },
+  );
+  const [sort, setSort] = useState<TxSort>(() => stored?.sort ?? DEFAULT_SORT);
+  // Cambio de perfil sin desmontar la seccion: se carga lo recordado de ese perfil.
+  const [filterProfileId, setFilterProfileId] = useState(profileId);
+  if (filterProfileId !== profileId) {
+    const other = readStoredListState(profileId);
+    setFilterProfileId(profileId);
+    setFilter(other?.filter ?? { hideSplitChildren: true });
+    setSort(other?.sort ?? DEFAULT_SORT);
+  }
+  useEffect(() => {
+    if (filterProfileId === profileId) writeStoredListState(profileId, { filter, sort });
+  }, [profileId, filterProfileId, filter, sort]);
   const [selected, setSelected] = useState<Set<string>>(new Set());
 
   // Modales / dialogos.
@@ -127,6 +184,8 @@ export function TransactionsSection() {
     const filtered = filterTransactions(transactions, effectiveFilter);
     return sortTransactions(filtered, sort, { accountNames, categoryNames });
   }, [transactions, effectiveFilter, sort, accountNames, categoryNames]);
+  const summary = useMemo(() => summarizeAmounts(visible), [visible]);
+  const isFiltering = visible.length !== transactions.filter((t) => t.parentId === null).length;
   const incomeCategoryIds = useMemo(() => computeIncomeCategoryIds(categories), [categories]);
 
   const visibleIds = useMemo(() => visible.map((t) => t.id), [visible]);
@@ -284,8 +343,25 @@ export function TransactionsSection() {
             />
             <span>
               {visible.length} movimiento(s)
+              {isFiltering ? ' filtrados' : ''}
               {selectedCount > 0 ? ` · ${selectedCount} seleccionados` : ''}
             </span>
+            {visible.length > 0 && (
+              <span className="ml-auto flex flex-wrap justify-end gap-x-3 gap-y-0.5 tabular-nums" aria-label="Totales de lo filtrado">
+                <span title="Suma de importes negativos">
+                  Salidas <span className="text-slate-200">{formatCents(summary.outCents, LOCALE, CURRENCY)}</span>
+                </span>
+                <span title="Suma de importes positivos">
+                  Entradas <span className="text-emerald-400">{formatCents(summary.inCents, LOCALE, CURRENCY)}</span>
+                </span>
+                <span title="Entradas menos salidas">
+                  Neto{' '}
+                  <span className={summary.netCents < 0 ? 'text-slate-200' : 'text-emerald-400'}>
+                    {formatCents(summary.netCents, LOCALE, CURRENCY)}
+                  </span>
+                </span>
+              </span>
+            )}
           </div>
 
           {visible.length === 0 ? (

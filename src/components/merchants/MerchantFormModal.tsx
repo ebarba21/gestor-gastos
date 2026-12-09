@@ -6,6 +6,7 @@ import type { Category, Merchant, Tag } from '../../db/schema';
 import { Modal } from '../common';
 import { useToast } from '../../context/ToastContext';
 import { merchantService } from '../../services/merchantService';
+import { sortByName } from '../../lib/sortByName';
 
 const inputClass =
   'mt-1 w-full rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-slate-100 outline-none focus:border-slate-500';
@@ -137,7 +138,7 @@ export function MerchantFormModal({
               className={inputClass}
             >
               <option value="">Sin categoría</option>
-              {rootCategories.map((c) => (
+              {sortByName(rootCategories).map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.name}
                 </option>
@@ -153,7 +154,7 @@ export function MerchantFormModal({
               className={inputClass}
             >
               <option value="">Ninguna</option>
-              {subCategories.map((c) => (
+              {sortByName(subCategories).map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.name}
                 </option>
@@ -166,7 +167,7 @@ export function MerchantFormModal({
           <div>
             <span className="block text-sm font-medium text-slate-300">Etiquetas por defecto</span>
             <div className="mt-1 flex flex-wrap gap-2">
-              {tags.map((t) => (
+              {sortByName(tags).map((t) => (
                 <button
                   key={t.id}
                   type="button"

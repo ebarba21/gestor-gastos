@@ -7,6 +7,7 @@ import { Modal } from '../common';
 import { useToast } from '../../context/ToastContext';
 import { transactionService } from '../../services/transactionService';
 import { eurosToCents, formatCents } from '../../lib/money';
+import { sortByName } from '../../lib/sortByName';
 
 interface PartForm {
   key: string;
@@ -145,7 +146,7 @@ export function SplitModal({
                       className={controlClass}
                     >
                       <option value="">Sin categoría</option>
-                      {roots.map((c) => (
+                      {sortByName(roots).map((c) => (
                         <option key={c.id} value={c.id}>
                           {c.name}
                         </option>
@@ -158,7 +159,7 @@ export function SplitModal({
                         className={controlClass}
                       >
                         <option value="">Sub</option>
-                        {subs.map((c) => (
+                        {sortByName(subs).map((c) => (
                           <option key={c.id} value={c.id}>
                             {c.name}
                           </option>

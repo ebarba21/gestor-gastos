@@ -9,6 +9,7 @@ import type { MerchantMergeSnapshot } from '../../db/merchantsRepo';
 import { Modal } from '../common';
 import { useToast } from '../../context/ToastContext';
 import { merchantService } from '../../services/merchantService';
+import { sortByName } from '../../lib/sortByName';
 
 const selectClass =
   'mt-1 w-full rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-slate-100 outline-none focus:border-slate-500';
@@ -140,7 +141,7 @@ export function MergeMerchantsModal({
             <label className="block text-sm font-medium text-slate-300">Fusionar dentro de</label>
             <select value={targetId} onChange={(e) => setTargetId(e.target.value)} className={selectClass}>
               <option value="">Elige el comercio destino</option>
-              {candidates.map((m) => (
+              {sortByName(candidates, (m) => m.canonicalName).map((m) => (
                 <option key={m.id} value={m.id}>
                   {m.canonicalName}
                 </option>

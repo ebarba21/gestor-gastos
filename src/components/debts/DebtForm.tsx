@@ -6,6 +6,7 @@ import { useState, type FormEvent } from 'react';
 import type { Account, Category, Debt, DebtType } from '../../db/schema';
 import type { CreateDebtInput } from '../../services/debtsService';
 import { eurosToCents, centsToEuros } from '../../lib/money';
+import { sortByName } from '../../lib/sortByName';
 
 const TYPE_OPTIONS: { value: DebtType; label: string }[] = [
   { value: 'personalLoan', label: 'Préstamo personal' },
@@ -168,7 +169,7 @@ export function DebtForm({ initial = null, accounts, categories, onSubmit, onCan
           Cuenta vinculada
           <select value={linkedAccountId} onChange={(e) => setLinkedAccountId(e.target.value)} className={inputClass}>
             <option value="">Sin vincular</option>
-            {accounts.map((a) => (
+            {sortByName(accounts).map((a) => (
               <option key={a.id} value={a.id}>
                 {a.name}
               </option>
@@ -179,7 +180,7 @@ export function DebtForm({ initial = null, accounts, categories, onSubmit, onCan
           Categoría vinculada
           <select value={linkedCategoryId} onChange={(e) => setLinkedCategoryId(e.target.value)} className={inputClass}>
             <option value="">Sin vincular</option>
-            {categories.map((c) => (
+            {sortByName(categories).map((c) => (
               <option key={c.id} value={c.id}>
                 {c.name}
               </option>

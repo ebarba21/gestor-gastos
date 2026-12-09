@@ -6,6 +6,7 @@ import type { Account, Category, Tag, TransactionStatus } from '../../db/schema'
 import { Modal } from '../common';
 import { useToast } from '../../context/ToastContext';
 import { transactionService, type BulkEdit } from '../../services/transactionService';
+import { sortByName } from '../../lib/sortByName';
 
 interface BulkEditModalProps {
   open: boolean;
@@ -143,7 +144,7 @@ export function BulkEditModal({
             disabled={!doAccount}
             className={`${controlClass} disabled:opacity-50`}
           >
-            {activeAccounts.map((a) => (
+            {sortByName(activeAccounts).map((a) => (
               <option key={a.id} value={a.id}>
                 {a.name}
               </option>
@@ -164,7 +165,7 @@ export function BulkEditModal({
               className={`${controlClass} disabled:opacity-50`}
             >
               <option value="">Sin categoría</option>
-              {roots.map((c) => (
+              {sortByName(roots).map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.name}
                 </option>
@@ -177,7 +178,7 @@ export function BulkEditModal({
               className={`${controlClass} disabled:opacity-50`}
             >
               <option value="">Sin subcategoría</option>
-              {subs.map((c) => (
+              {sortByName(subs).map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.name}
                 </option>
@@ -239,7 +240,7 @@ export function BulkEditModal({
                 ))}
               </div>
               <div className="flex flex-wrap gap-1.5">
-                {tags.map((t) => (
+                {sortByName(tags).map((t) => (
                   <button
                     key={t.id}
                     type="button"
