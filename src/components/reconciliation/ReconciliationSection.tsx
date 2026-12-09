@@ -10,6 +10,7 @@ import { EmptyState } from '../common';
 import { useToast } from '../../context/ToastContext';
 import { formatCents, eurosToCents } from '../../lib/money';
 import type { ReconciliationStatus } from '../../db/schema';
+import { sortByName } from '../../lib/sortByName';
 
 const LOCALE = 'es-ES';
 const CURRENCY = 'EUR';
@@ -154,7 +155,7 @@ export function ReconciliationSection() {
             className={`${inputClass} mt-1 w-full`}
           >
             <option value="">Elegir cuenta...</option>
-            {accounts.map((a) => (
+            {sortByName(accounts).map((a) => (
               <option key={a.id} value={a.id}>
                 {a.name}
               </option>

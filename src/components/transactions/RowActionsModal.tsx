@@ -8,6 +8,7 @@ import { Modal } from '../common';
 import { useToast } from '../../context/ToastContext';
 import { transactionService } from '../../services/transactionService';
 import { merchantService } from '../../services/merchantService';
+import { sortByName } from '../../lib/sortByName';
 
 interface RowActionsModalProps {
   open: boolean;
@@ -131,7 +132,7 @@ export function RowActionsModal({
                 onChange={(e) => setCounterAccountId(e.target.value)}
                 className="flex-1 rounded-lg border border-slate-700 bg-slate-800 px-2 py-1.5 text-sm text-slate-100"
               >
-                {activeCounterAccounts.map((a) => (
+                {sortByName(activeCounterAccounts).map((a) => (
                   <option key={a.id} value={a.id}>
                     {a.name}
                   </option>
@@ -198,7 +199,7 @@ export function RowActionsModal({
                 className="flex-1 rounded-lg border border-slate-700 bg-slate-800 px-2 py-1.5 text-sm text-slate-100"
               >
                 <option value="">Sin comercio</option>
-                {merchants.map((m) => (
+                {sortByName(merchants, (m) => m.canonicalName).map((m) => (
                   <option key={m.id} value={m.id}>
                     {m.canonicalName}
                   </option>

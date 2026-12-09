@@ -9,6 +9,7 @@ import {
   type ImportMappingConfig,
   type ParsedFile,
 } from '../../services/importService';
+import { sortByName } from '../../lib/sortByName';
 
 interface Props {
   parsed: ParsedFile;
@@ -374,7 +375,7 @@ export function MappingStep({
             }
           >
             <option value="">Selecciona una cuenta...</option>
-            {accounts.map((a) => (
+            {sortByName(accounts).map((a) => (
               <option key={a.id} value={a.id}>
                 {a.name}
               </option>

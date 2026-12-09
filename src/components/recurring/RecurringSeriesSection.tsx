@@ -11,6 +11,7 @@ import { useToast } from '../../context/ToastContext';
 import { formatCents, eurosToCents, centsToEuros } from '../../lib/money';
 import { todayISO } from '../../lib/dates';
 import type { RecurringDirection, RecurringFrequency, RecurringOccurrence, RecurringSeries } from '../../db/schema';
+import { sortByName } from '../../lib/sortByName';
 
 const FREQUENCY_LABELS: Record<RecurringFrequency, string> = {
   weekly: 'semanal',
@@ -163,7 +164,7 @@ export function RecurringSeriesSection() {
             className="rounded border border-slate-700 bg-slate-800 px-2 py-1 text-xs text-slate-100"
           >
             <option value="">Sin cuenta</option>
-            {accounts.map((a) => (
+            {sortByName(accounts).map((a) => (
               <option key={a.id} value={a.id}>
                 {a.name}
               </option>
@@ -576,7 +577,7 @@ export function RecurringSeriesSection() {
                           className="rounded border border-slate-700 bg-slate-800 px-1.5 py-1 text-xs text-slate-100"
                         >
                           <option value="">Elegir serie...</option>
-                          {active.filter((o) => o.id !== s.id).map((o) => (
+                          {sortByName(active.filter((o) => o.id !== s.id), subjectLabel).map((o) => (
                             <option key={o.id} value={o.id}>
                               {subjectLabel(o)}
                             </option>

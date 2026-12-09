@@ -14,6 +14,7 @@ import { merchantService } from '../../services/merchantService';
 import { transactionService } from '../../services/transactionService';
 import { reviewService, REVIEW_TYPE_LABELS, type RuleProposal } from '../../services/reviewService';
 import { formatCents } from '../../lib/money';
+import { sortByName } from '../../lib/sortByName';
 
 interface ReviewItemDetailModalProps {
   profileId: string;
@@ -149,10 +150,10 @@ export function ReviewItemDetailModal({
               className={selectClass}
             >
               <option value="">Elegir categoría...</option>
-              {categories.map((node) => (
+              {sortByName(categories, (n) => n.category.name).map((node) => (
                 <optgroup key={node.category.id} label={node.category.name}>
                   <option value={node.category.id}>{node.category.name}</option>
-                  {node.children.map((c) => (
+                  {sortByName(node.children).map((c) => (
                     <option key={c.id} value={c.id}>
                       {node.category.name} / {c.name}
                     </option>

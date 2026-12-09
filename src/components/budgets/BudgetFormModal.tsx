@@ -18,6 +18,7 @@ import { centsToEuros, eurosToCents } from '../../lib/money';
 import { shiftMonths, todayISO } from '../../lib/dates';
 import { formatCents } from '../../lib/money';
 import { useToast } from '../../context/ToastContext';
+import { sortByName } from '../../lib/sortByName';
 
 interface BudgetFormModalProps {
   open: boolean;
@@ -328,19 +329,19 @@ export function BudgetFormModal({
             >
               <option value="">Selecciona...</option>
               {scope === 'account' &&
-                activeAccounts.map((a) => (
+                sortByName(activeAccounts).map((a) => (
                   <option key={a.id} value={a.id}>
                     {a.name}
                   </option>
                 ))}
               {scope === 'category' &&
-                roots.map((c) => (
+                sortByName(roots).map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.name}
                   </option>
                 ))}
               {scope === 'subcategory' &&
-                subcategories.map((s) => (
+                sortByName(subcategories, (s) => s.label).map((s) => (
                   <option key={s.id} value={s.id}>
                     {s.label}
                   </option>

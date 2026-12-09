@@ -31,6 +31,7 @@ import {
 import { eurosToCents } from '../../lib/money';
 import { reviewService } from '../../services/reviewService';
 import { transactionsRepo } from '../../db/transactionsRepo';
+import { sortByName } from '../../lib/sortByName';
 
 // Mensaje del resultado de reprocesar los movimientos al crear una regla.
 export function describeReprocess(
@@ -391,7 +392,7 @@ export function RuleFormModal({
           className={smallSelect}
         >
           <option value="">Elige cuenta</option>
-          {activeAccounts.map((a) => (
+          {sortByName(activeAccounts).map((a) => (
             <option key={a.id} value={a.id}>
               {a.name}
             </option>
@@ -423,7 +424,7 @@ export function RuleFormModal({
           className={smallSelect}
         >
           <option value="">Elige comercio</option>
-          {activeMerchants.map((m) => (
+          {sortByName(activeMerchants, (m) => m.canonicalName).map((m) => (
             <option key={m.id} value={m.id}>
               {m.canonicalName}
             </option>
@@ -645,7 +646,7 @@ export function RuleFormModal({
                 className={inputClass}
               >
                 <option value="">Sin categoría</option>
-                {rootCategories.map((c) => (
+                {sortByName(rootCategories).map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.name}
                   </option>
@@ -661,7 +662,7 @@ export function RuleFormModal({
                 className={`${inputClass} disabled:opacity-50`}
               >
                 <option value="">Ninguna</option>
-                {subCategories.map((c) => (
+                {sortByName(subCategories).map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.name}
                   </option>
@@ -674,7 +675,7 @@ export function RuleFormModal({
             <div>
               <span className="block text-xs text-slate-400">Añadir etiquetas</span>
               <div className="mt-1.5 flex flex-wrap gap-1.5">
-                {tags.map((t) => (
+                {sortByName(tags).map((t) => (
                   <button
                     key={t.id}
                     type="button"

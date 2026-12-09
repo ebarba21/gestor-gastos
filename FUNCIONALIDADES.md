@@ -51,6 +51,14 @@ Nota de estado: la app funciona 100% en local sin cuenta. La ampliacion (cuenta 
 - Alta, edicion y borrado de movimientos con fecha contable, importe, concepto, notas, cuenta, categoria, subcategoria, etiquetas y estado (pendiente, confirmado, conciliado).
 - **Lista virtualizada**: fluida incluso con decenas de miles de movimientos.
 - **Filtros combinables**: fecha, concepto, categoria, subcategoria, cuenta, importe, tipo, etiquetas y estado.
+  - Se aplican mientras escribes: la busqueda y los importes filtran la lista al momento, sin tener que salir del campo.
+  - **Subcategoria en cascada**: al elegir una categoria, el desplegable de subcategoria solo ofrece las suyas; elegir una subcategoria fija tambien su categoria. Sin categoria elegida, cada subcategoria lleva su categoria entre parentesis para distinguir nombres repetidos.
+  - **Importe sin signo + sentido**: el importe se escribe siempre en positivo (vale coma o punto decimal) y aparte se elige "Solo salidas (−)", "Solo entradas (+)" o ambas. Si se escribe un signo, se ignora y se avisa.
+  - **Atajos de fecha**: este mes, mes pasado, ultimos 30 y 90 dias, este ano y ano pasado. Aviso si "Desde" es posterior a "Hasta" o el minimo supera al maximo.
+  - **Filtros activos como chips**: se ven aunque el panel este cerrado y cada uno se quita por separado; "Limpiar todo" los quita de golpe.
+  - **Totales de lo filtrado**: suma de salidas, de entradas y neto de los movimientos visibles (respeta el modo privado).
+  - El filtro y el orden se recuerdan por perfil mientras dure la sesion del navegador.
+- **Desplegables en orden alfabetico** en toda la app (cuentas, categorias, subcategorias, etiquetas, comercios y series), sin distinguir mayusculas ni acentos.
 - **Acciones masivas** con confirmacion y recuento: edicion y borrado en lote, con deshacer.
 - **Splits (movimientos divididos)**: un ticket unico repartido en varias lineas con categorias distintas; la suma de las partes siempre cuadra con el total y las estadisticas cuentan las lineas, no el padre (sin duplicar).
 - **Transferencias internas**: par de movimientos enlazados entre dos cuentas propias; afectan al saldo de cada cuenta pero se excluyen de las estadisticas (mover tu dinero no es ni gasto ni ingreso).

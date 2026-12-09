@@ -7,6 +7,7 @@ import { Modal, ConfirmDialog, type DialogButton } from '../common';
 import { useToast } from '../../context/ToastContext';
 import { merchantService } from '../../services/merchantService';
 import { formatCents } from '../../lib/money';
+import { sortByName } from '../../lib/sortByName';
 
 const inputClass =
   'rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-sm text-slate-100 outline-none focus:border-slate-500';
@@ -323,7 +324,7 @@ export function MerchantDetailModal({
                   >
                     <option value="">Sin comercio</option>
                     <option value={merchant.id}>{merchant.canonicalName} (actual)</option>
-                    {otherMerchants.map((m) => (
+                    {sortByName(otherMerchants, (m) => m.canonicalName).map((m) => (
                       <option key={m.id} value={m.id}>
                         {m.canonicalName}
                       </option>
